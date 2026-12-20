@@ -164,7 +164,7 @@
 
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <div class="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.07] text-[11px] font-medium text-zinc-400">
-          <span><strong class="text-white" id="statTotalCount">5</strong> Titles</span>
+          <span><strong class="text-white" id="statTotalCount">6</strong> Titles</span>
           <span class="w-1 h-1 rounded-full bg-zinc-700"></span>
           <span><strong class="text-rr-bright" id="statWatchedCount">0</strong> Watched</span>
           <span class="w-1 h-1 rounded-full bg-zinc-700"></span>
@@ -376,9 +376,9 @@
           <span class="w-1.5 h-4 rounded-full bg-rr-red"></span>
           <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-zinc-300">Switch Collection</h3>
         </div>
-        <span class="text-[11px] text-zinc-500 font-medium">5 Archive.org Collections</span>
+        <span class="text-[11px] text-zinc-500 font-medium">6 Archive.org Collections</span>
       </div>
-      <div id="queueList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      <div id="queueList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
     <!-- Sleek Content Vault Section -->
@@ -412,10 +412,10 @@
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div id="filterTabs" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter library">
           <button type="button" data-filter="all" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-rr-red text-white">
-            All (5)
+            All (6)
           </button>
           <button type="button" data-filter="Series" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-white/[0.04] text-zinc-300 border border-white/[0.08] hover:border-rr-red/50">
-            Series (3)
+            Series (4)
           </button>
           <button type="button" data-filter="Movies" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-white/[0.04] text-zinc-300 border border-white/[0.08] hover:border-rr-red/50">
             Movies (2)
@@ -567,6 +567,19 @@
         detailsUrl: 'https://archive.org/details/dbkai',
         embedUrl: 'https://archive.org/embed/dbkai?playlist=1&list_height=420',
         description: 'Stream the DBKai Internet Archive collection directly from the player and episode browser.',
+        fallbackEpisodes: []
+      },
+      {
+        id: 'toonami-milk-destroyer',
+        identifier: 'dragon-ball-085-toonami-p-c-milk-destroyer',
+        code: 'RR-06',
+        title: 'Dragon Ball — Toonami (P.C. Milk Destroyer)',
+        subtitle: 'Toonami Broadcast Archive',
+        category: 'Series',
+        tag: 'Toonami',
+        detailsUrl: 'https://archive.org/download/dragon-ball-085-toonami-p-c-milk-destroyer',
+        embedUrl: 'https://archive.org/embed/dragon-ball-085-toonami-p-c-milk-destroyer?playlist=1&list_height=420',
+        description: 'Dragon Ball Toonami collection (dragon-ball-085-toonami-p-c-milk-destroyer) loaded directly from Archive.org.',
         fallbackEpisodes: []
       }
     ];

@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Red Ribbon Army — Media Vault &amp; Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            rr: {
+              red: '#ec1b24',
+              dark: '#b81118',
+              deep: '#5c070b',
+              bright: '#ff3b45'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #050507;
+      color: #f4f4f6;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .cinema-ambient {
+      background:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(236, 27, 36, 0.16) 0%, rgba(236, 27, 36, 0.04) 45%, transparent 75%),
+        radial-gradient(ellipse 60% 40% at 85% 20%, rgba(184, 17, 24, 0.08) 0%, transparent 70%),
+        #050507;
+    }
+
+    .glass-panel {
+      background: rgba(14, 14, 18, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .player-shell {
+      position: relative;
+      width: 100%;
+      background: #020203;
+      min-height: 300px;
+      aspect-ratio: 16 / 9;
+    }
+    @media (min-width: 1024px) {
+      .player-shell.size-lg {
+        aspect-ratio: auto;
+        height: 58vh;
+        min-height: 440px;
+        max-height: 620px;
+      }
+      .player-shell.size-xl {
+        aspect-ratio: auto;
+        height: 70vh;
+        min-height: 540px;
+        max-height: 780px;
+      }
+      .player-shell.size-max {
+        aspect-ratio: auto;
+        height: 84vh;
+        min-height: 680px;
+        max-height: 980px;
+      }
+    }
+    .player-shell iframe,
+    .player-shell video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #020203;
+      object-fit: contain;
+    }
+
+    .player-glow {
+      box-shadow:
+        0 30px 90px -20px rgba(0, 0, 0, 0.9),
+        0 0 80px -30px rgba(236, 27, 36, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.09);
+    }
+
+    .vault-card {
+      background: linear-gradient(180deg, rgba(20, 20, 25, 0.92) 0%, rgba(11, 11, 14, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .vault-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(236, 27, 36, 0.45);
+      box-shadow: 0 18px 40px -20px rgba(236, 27, 36, 0.28);
+    }
+    .vault-card.is-active {
+      border-color: rgba(236, 27, 36, 0.85);
+      box-shadow: 0 0 0 1px rgba(236, 27, 36, 0.35), 0 20px 44px -20px rgba(236, 27, 36, 0.35);
+    }
+
+    .ep-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .ep-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); border-radius: 9999px; }
+    .ep-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 9999px; }
+    .ep-scroll::-webkit-scrollbar-thumb:hover { background: #ec1b24; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #050507; }
+    ::-webkit-scrollbar-thumb { background: #26262e; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ec1b24; }
+  </style>
+</head>
+<body class="min-h-screen cinema-ambient antialiased selection:bg-rr-red selection:text-white">
+
+  <!-- Hairline Top Brand Accent -->
+  <div class="h-[2px] w-full bg-gradient-to-r from-transparent via-rr-red to-transparent opacity-90"></div>
+
+  <!-- Sleek Low-Profile Header -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#050507]/90 backdrop-blur-xl">
+    <div class="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" id="brandHome" class="flex items-center gap-3 group min-w-0">
+        <div class="bg-white rounded-md px-2 py-1 shadow-sm ring-1 ring-rr-red/60 shrink-0 transition-transform duration-200 group-hover:scale-[1.03]">
+          <img
+            src="logo.jpg"
+            alt="Red Ribbon Army Logo"
+            class="h-7 sm:h-8 w-auto object-contain block"
+          />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-[0.14em] uppercase text-white leading-none truncate">
+            Red Ribbon <span class="text-rr-red">Army</span>
+          </h1>
+          <p class="text-[10px] font-medium tracking-[0.22em] uppercase text-zinc-500 mt-1 hidden sm:block">
+            Cinema Vault
+          </p>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.07]">
+        <a href="#player-section" class="px-4 py-1.5 rounded-full text-xs font-semibold text-white bg-rr-red shadow-sm transition-colors">
+          Player
+        </a>
+        <a href="#episodes-section" class="px-4 py-1.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white transition-colors">
+          Episodes
+        </a>
+        <a href="#library-section" class="px-4 py-1.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white transition-colors">
+          Vault
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.07] text-[11px] font-medium text-zinc-400">
+          <span><strong class="text-white" id="statTotalCount">5</strong> Titles</span>
+          <span class="w-1 h-1 rounded-full bg-zinc-700"></span>
+          <span><strong class="text-rr-bright" id="statWatchedCount">0</strong> Watched</span>
+          <span class="w-1 h-1 rounded-full bg-zinc-700"></span>
+          <span><strong class="text-white" id="statFavCount">0</strong> Saved</span>
+        </div>
+        <a href="#library-section" class="md:hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-white/[0.06] border border-white/[0.1] text-white">
+          Vault
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-20 space-y-8">
+
+    <!-- Dominant Cinema Player Section -->
+    <section id="player-section" class="scroll-mt-20 space-y-4">
+      <div id="playerGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Main Player Column -->
+        <div id="playerMainCol" class="lg:col-span-12 space-y-4">
+          <div class="rounded-2xl overflow-hidden player-glow bg-[#020203]">
+            <!-- Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-2.5 bg-[#0b0b0f]/95 border-b border-white/[0.07]">
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+                <span class="relative flex h-2 w-2 shrink-0">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rr-red opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-rr-red"></span>
+                </span>
+                <span id="playerTopBadge" class="text-xs font-semibold tracking-wider uppercase text-zinc-200 break-words">
+                  RR-01 &bull; Series
+                </span>
+                <span class="hidden sm:inline text-zinc-700">|</span>
+                <span id="queueProgressText" class="hidden sm:inline text-xs font-semibold text-zinc-400">1 / 5</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <!-- Engine Toggle: Native Video vs Archive Embed -->
+                <div class="flex items-center p-0.5 rounded-lg bg-white/[0.03] border border-white/[0.08] mr-1" role="group" aria-label="Player mode">
+                  <button type="button" data-engine="native" class="engine-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-rr-red text-white transition-colors">Direct Video</button>
+                  <button type="button" data-engine="embed" class="engine-btn px-2.5 py-1 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-white transition-colors">Embed</button>
+                </div>
+
+                <!-- Height Toggle -->
+                <div class="hidden sm:flex items-center p-0.5 rounded-lg bg-white/[0.03] border border-white/[0.08] mr-1" role="group" aria-label="Player height">
+                  <button type="button" data-size="lg" class="size-btn px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-white transition-colors">L</button>
+                  <button type="button" data-size="xl" class="size-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-rr-red text-white transition-colors">XL</button>
+                  <button type="button" data-size="max" class="size-btn px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-white transition-colors">MAX</button>
+                </div>
+
+                <button type="button" id="prevEpBtn" title="Previous episode" class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-200 transition-colors">
+                  <i data-lucide="skip-back" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="nextEpBtn" title="Next episode" class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-200 transition-colors">
+                  <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="reloadBtn" title="Reload player" class="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-200 transition-colors">
+                  <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="autoNextBtn" title="Auto-play next episode" class="px-2.5 py-1.5 rounded-lg bg-rr-red/20 border border-rr-red/60 text-rr-bright text-xs font-semibold transition-colors flex items-center gap-1">
+                  <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">Auto-Next</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Video Player Stage -->
+            <div id="playerFrameWrap" class="player-shell size-xl">
+              <!-- Native HTML5 Video Player (default - fast, no black iframe theater!) -->
+              <video
+                id="nativeVideo"
+                controls
+                playsinline
+                preload="metadata"
+              ></video>
+
+              <!-- Optional Archive.org Embed Fallback -->
+              <iframe
+                id="archivePlayer"
+                title="Red Ribbon Army Archive Player"
+                src=""
+                allow="autoplay; fullscreen"
+                loading="lazy"
+                scrolling="yes"
+                referrerpolicy="no-referrer-when-downgrade"
+                class="hidden"
+              ></iframe>
+
+              <!-- Friendly Overlay shown only when video errors -->
+              <div id="playerErrorOverlay" class="hidden absolute inset-0 z-10 bg-[#070709]/95 flex flex-col items-center justify-center text-center p-6 space-y-4">
+                <div class="w-12 h-12 rounded-full bg-rr-red/20 border border-rr-red/50 flex items-center justify-center">
+                  <i data-lucide="video-off" class="w-6 h-6 text-rr-bright"></i>
+                </div>
+                <div class="space-y-1 max-w-md">
+                  <h3 class="text-base font-bold text-white">Direct stream didn't load here</h3>
+                  <p class="text-xs sm:text-sm text-zinc-400">
+                    This file format or browser preview may block direct playback. Try switching to the Archive.org embed player or open the file directly in a new tab.
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <button type="button" id="overlaySwitchEmbedBtn" class="px-4 py-2 rounded-xl bg-rr-red hover:bg-rr-bright text-white text-xs font-bold transition-colors">
+                    Try Embed Mode
+                  </button>
+                  <a id="overlayOpenLink" href="https://archive.org" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-white text-xs font-semibold transition-colors">
+                    Open on Archive.org
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Now Playing Info Bar -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5 min-w-0 max-w-4xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="activeEpBadge" class="hidden px-2.5 py-0.5 rounded-full bg-rr-red/20 border border-rr-red/50 text-rr-bright text-[11px] font-bold uppercase tracking-wider">EP 01</span>
+                <h2 id="nowPlayingTitle" class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug break-words">
+                  Loading...
+                </h2>
+              </div>
+              <p id="nowPlayingEpTitle" class="text-sm sm:text-base font-semibold text-rr-bright break-words"></p>
+              <p id="nowPlayingMeta" class="text-xs font-medium uppercase tracking-[0.14em] text-zinc-400 break-words">
+                Archive Collection
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="playerFavBtn" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition-colors flex items-center gap-1.5">
+                <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+                <span>Save</span>
+              </button>
+              <button type="button" id="playerWatchedBtn" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition-colors flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                <span>Mark Watched</span>
+              </button>
+              <button type="button" id="copyLinkBtn" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition-colors flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Link</span>
+              </button>
+              <a id="openArchiveLink" href="https://archive.org" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-rr-red hover:bg-rr-bright text-white text-xs font-bold tracking-wide shadow-lg shadow-rr-red/20 transition-all flex items-center gap-1.5">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Open on Archive</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FULL NATIVE EPISODE LIST BROWSER (Shows dozens of episodes cleanly!) -->
+    <section id="episodes-section" class="scroll-mt-24">
+      <div class="glass-panel rounded-2xl overflow-hidden shadow-2xl">
+        <div class="px-4 sm:px-6 py-4 bg-[#0b0b0f]/95 border-b border-white/[0.07] flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-1.5 h-6 rounded-full bg-rr-red shrink-0"></span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base sm:text-lg font-bold text-white">Episode List</h3>
+                <span id="episodeCountPill" class="px-2.5 py-0.5 rounded-full bg-rr-red/15 border border-rr-red/40 text-rr-bright text-xs font-bold">
+                  Loading...
+                </span>
+              </div>
+              <p id="episodeSubLabel" class="text-xs text-zinc-400">
+                Full scrollable list loaded directly from Archive.org so every episode title stays readable.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="epSearchInput"
+                type="text"
+                placeholder="Filter episodes (e.g. 05, Goku)..."
+                class="w-full pl-9 pr-8 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-rr-red transition-colors"
+              />
+              <button type="button" id="epClearBtn" aria-label="Clear episode filter" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]" role="group" aria-label="Episode layout">
+              <button type="button" data-ep-view="grid" class="ep-view-btn px-2.5 py-1.5 rounded-md text-xs font-semibold bg-rr-red text-white transition-colors flex items-center gap-1">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                Grid
+              </button>
+              <button type="button" data-ep-view="list" class="ep-view-btn px-2.5 py-1.5 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition-colors flex items-center gap-1">
+                <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                List
+              </button>
+            </div>
+
+            <button type="button" id="epRefreshBtn" title="Reload episode list" class="p-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 transition-colors">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tall Scrollable Episode Container -->
+        <div id="episodeListContainer" class="p-4 sm:p-5 max-h-[540px] overflow-y-auto ep-scroll"></div>
+      </div>
+    </section>
+
+    <!-- Switch Collection Quick Strip -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-4 rounded-full bg-rr-red"></span>
+          <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-zinc-300">Switch Collection</h3>
+        </div>
+        <span class="text-[11px] text-zinc-500 font-medium">5 Archive.org Collections</span>
+      </div>
+      <div id="queueList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- Sleek Content Vault Section -->
+    <section id="library-section" class="scroll-mt-24 space-y-6 pt-4 border-t border-white/[0.07]">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pt-2">
+        <div class="flex items-center gap-4">
+          <div class="hidden sm:block bg-white rounded-lg p-1.5 ring-1 ring-rr-red/50 shrink-0 shadow-md">
+            <img
+              src="logo.jpg"
+              alt="Red Ribbon Army Emblem"
+              class="h-8 w-auto object-contain block"
+            />
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Content Vault</h2>
+            <p class="text-sm text-zinc-400">Browse all series and movies, save favorites, and track your watch progress.</p>
+          </div>
+        </div>
+
+        <div class="w-full lg:w-72 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider">
+            <span class="text-zinc-500">Completion</span>
+            <span id="progressPct" class="text-rr-bright">0%</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-rr-dark to-rr-red rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div id="filterTabs" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter library">
+          <button type="button" data-filter="all" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-rr-red text-white">
+            All (5)
+          </button>
+          <button type="button" data-filter="Series" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-white/[0.04] text-zinc-300 border border-white/[0.08] hover:border-rr-red/50">
+            Series (3)
+          </button>
+          <button type="button" data-filter="Movies" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-white/[0.04] text-zinc-300 border border-white/[0.08] hover:border-rr-red/50">
+            Movies (2)
+          </button>
+          <button type="button" data-filter="favorites" class="filter-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-white/[0.04] text-zinc-300 border border-white/[0.08] hover:border-rr-red/50">
+            Favorites
+          </button>
+        </div>
+
+        <div class="relative w-full sm:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search dub, series, movie..."
+            class="w-full pl-10 pr-9 py-2 rounded-full bg-white/[0.04] border border-white/[0.09] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-rr-red transition-colors"
+          />
+          <button type="button" id="clearSearchBtn" aria-label="Clear search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-white/[0.06] bg-[#040406] py-6">
+    <div class="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-rr-red"></span>
+        <span class="font-bold uppercase tracking-[0.18em] text-zinc-300">Red Ribbon Army</span>
+        <span class="text-zinc-600">&bull;</span>
+        <span>Archive Cinema Player</span>
+      </div>
+      <div>Streams loaded directly from Internet Archive public links.</div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="px-4 py-2.5 rounded-xl bg-[#111116]/95 backdrop-blur-lg border border-rr-red/60 text-white text-xs font-semibold shadow-2xl flex items-center gap-2">
+      <i data-lucide="check" class="w-4 h-4 text-rr-red"></i>
+      <span id="toastText">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    const ARCHIVE_ITEMS = [
+      {
+        id: 'blue-water',
+        identifier: 'dragon-ball-blue-water-dub-andyscot',
+        code: 'RR-01',
+        title: 'Dragon Ball — Blue Water Dub',
+        subtitle: 'Andyscot [HQ UK TV-RIPS]',
+        category: 'Series',
+        tag: 'Blue Water Dub',
+        detailsUrl: 'https://archive.org/details/dragon-ball-blue-water-dub-andyscot',
+        embedUrl: 'https://archive.org/embed/dragon-ball-blue-water-dub-andyscot?playlist=1&list_height=420',
+        description: 'Classic Dragon Ball series archive featuring the Blue Water English dub sourced from UK TV broadcasts.',
+        fallbackEpisodes: []
+      },
+      {
+        id: 'db-movies-1-4',
+        identifier: 'dragon-ball-movies-1-4-zima-blu-ray-funi-web-dl-dual-audio',
+        code: 'RR-02',
+        title: 'Dragon Ball Movies (1–4)',
+        subtitle: 'Zima Blu-Ray + FUNi Web-DL Dual Audio',
+        category: 'Movies',
+        tag: 'Dual Audio',
+        detailsUrl: 'https://archive.org/details/dragon-ball-movies-1-4-zima-blu-ray-funi-web-dl-dual-audio',
+        embedUrl: 'https://archive.org/embed/dragon-ball-movies-1-4-zima-blu-ray-funi-web-dl-dual-audio?playlist=1&list_height=420',
+        description: 'Four original Dragon Ball theatrical films compiled with dual audio.',
+        fallbackEpisodes: [
+          {
+            name: 'Dragon Ball - 1 - Curse of the Blood Rubies [Zima Blu-ray+FUNi Web-DL].mp4',
+            title: 'Movie 1 — Curse of the Blood Rubies',
+            ext: 'MP4',
+            size: '277.7 MB',
+            duration: ''
+          },
+          {
+            name: "Dragon Ball - 2 - Sleeping Princess in Devil's Castle [Zima Blu-Ray+FUNi Web-DL].mp4",
+            title: "Movie 2 — Sleeping Princess in Devil's Castle",
+            ext: 'MP4',
+            size: '246.5 MB',
+            duration: ''
+          },
+          {
+            name: 'Dragon Ball - 3 - Mystical Adventure [Zima Blu-Ray+FUNi Web-DL].mp4',
+            title: 'Movie 3 — Mystical Adventure',
+            ext: 'MP4',
+            size: '252.5 MB',
+            duration: ''
+          },
+          {
+            name: 'Dragon Ball - 4 - Path to Power [Zima Blu-Ray+FUNi Web-DL].mp4',
+            title: 'Movie 4 — Path to Power',
+            ext: 'MP4',
+            size: '439.9 MB',
+            duration: ''
+          }
+        ]
+      },
+      {
+        id: 'big-green-movie-5',
+        identifier: 'dragon-ball-z-big-green-dub-movies',
+        preferredFileMatch: 'Movie 5',
+        code: 'RR-03',
+        title: 'DBZ Movie 5 — Fight! 10 Billion Power Warriors',
+        subtitle: 'Big Green Dub Movies',
+        category: 'Movies',
+        tag: 'Big Green Dub',
+        detailsUrl: 'https://archive.org/details/dragon-ball-z-big-green-dub-movies/DBZ+Movie+5+-+Fight!+10+Billion+Power+Warriors.mkv',
+        embedUrl: 'https://archive.org/embed/dragon-ball-z-big-green-dub-movies/DBZ+Movie+5+-+Fight!+10+Billion+Power+Warriors.mkv',
+        description: 'Featured direct link to DBZ Movie 5 (Fight! 10 Billion Power Warriors) from the Big Green Dub Movies collection.',
+        fallbackEpisodes: [
+          {
+            name: 'DBZ Movie 5 - Fight! 10 Billion Power Warriors.mkv',
+            title: 'DBZ Movie 5 — Fight! 10 Billion Power Warriors',
+            ext: 'MKV',
+            size: '',
+            duration: ''
+          }
+        ]
+      },
+      {
+        id: 'westwood-dub',
+        identifier: 'dragon-ball-z-westwood-dub-manifestx-ytv',
+        code: 'RR-04',
+        title: 'Dragon Ball Z — Westwood Dub',
+        subtitle: 'ManifestX YTV Archive',
+        category: 'Series',
+        tag: 'Westwood Dub',
+        detailsUrl: 'https://archive.org/details/dragon-ball-z-westwood-dub-manifestx-ytv',
+        embedUrl: 'https://archive.org/embed/dragon-ball-z-westwood-dub-manifestx-ytv?playlist=1&list_height=420',
+        description: 'Dragon Ball Z archive collection featuring the Westwood English dub from the ManifestX YTV upload.',
+        fallbackEpisodes: []
+      },
+      {
+        id: 'dbkai',
+        identifier: 'dbkai',
+        code: 'RR-05',
+        title: 'Dragon Ball Z Kai',
+        subtitle: 'DBKai Archive Collection',
+        category: 'Series',
+        tag: 'DBKai',
+        detailsUrl: 'https://archive.org/details/dbkai',
+        embedUrl: 'https://archive.org/embed/dbkai?playlist=1&list_height=420',
+        description: 'Stream the DBKai Internet Archive collection directly from the player and episode browser.',
+        fallbackEpisodes: []
+      }
+    ];
+
+    const STORAGE_KEY = 'rra_player_state_v2';
+    const episodeCache = {}; // identifier -> { status: 'loading'|'ok'|'error', episodes: [] }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          favorites: Array.from(state.favorites),
+          watched: Array.from(state.watched),
+          activeId: state.activeId,
+          autoNext: state.autoNext,
+          epView: state.epView
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    const saved = loadSaved();
+    const state = {
+      activeId: ARCHIVE_ITEMS.some(i => i.id === saved.activeId) ? saved.activeId : ARCHIVE_ITEMS[0].id,
+      activeEpIndex: 0,
+      engine: 'native', // 'native' (<video>) or 'embed' (Archive iframe)
+      playerSize: 'xl',
+      autoNext: saved.autoNext !== false,
+      epView: saved.epView === 'list' ? 'list' : 'grid',
+      epSearch: '',
+      filter: 'all',
+      searchQuery: '',
+      favorites: new Set(Array.isArray(saved.favorites) ? saved.favorites : []),
+      watched: new Set(Array.isArray(saved.watched) ? saved.watched : [])
+    };
+
+    const els = {
+      nativeVideo: document.getElementById('nativeVideo'),
+      archivePlayer: document.getElementById('archivePlayer'),
+      playerErrorOverlay: document.getElementById('playerErrorOverlay'),
+      overlaySwitchEmbedBtn: document.getElementById('overlaySwitchEmbedBtn'),
+      overlayOpenLink: document.getElementById('overlayOpenLink'),
+      playerFrameWrap: document.getElementById('playerFrameWrap'),
+      playerTopBadge: document.getElementById('playerTopBadge'),
+      queueProgressText: document.getElementById('queueProgressText'),
+      activeEpBadge: document.getElementById('activeEpBadge'),
+      nowPlayingTitle: document.getElementById('nowPlayingTitle'),
+      nowPlayingEpTitle: document.getElementById('nowPlayingEpTitle'),
+      nowPlayingMeta: document.getElementById('nowPlayingMeta'),
+      openArchiveLink: document.getElementById('openArchiveLink'),
+      playerFavBtn: document.getElementById('playerFavBtn'),
+      playerWatchedBtn: document.getElementById('playerWatchedBtn'),
+      copyLinkBtn: document.getElementById('copyLinkBtn'),
+      prevEpBtn: document.getElementById('prevEpBtn'),
+      nextEpBtn: document.getElementById('nextEpBtn'),
+      reloadBtn: document.getElementById('reloadBtn'),
+      autoNextBtn: document.getElementById('autoNextBtn'),
+      episodeCountPill: document.getElementById('episodeCountPill'),
+      episodeSubLabel: document.getElementById('episodeSubLabel'),
+      episodeListContainer: document.getElementById('episodeListContainer'),
+      epSearchInput: document.getElementById('epSearchInput'),
+      epClearBtn: document.getElementById('epClearBtn'),
+      epRefreshBtn: document.getElementById('epRefreshBtn'),
+      queueList: document.getElementById('queueList'),
+      cardsGrid: document.getElementById('cardsGrid'),
+      filterTabs: document.getElementById('filterTabs'),
+      searchInput: document.getElementById('searchInput'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      statTotalCount: document.getElementById('statTotalCount'),
+      statWatchedCount: document.getElementById('statWatchedCount'),
+      statFavCount: document.getElementById('statFavCount'),
+      progressBar: document.getElementById('progressBar'),
+      progressPct: document.getElementById('progressPct'),
+      toast: document.getElementById('toast'),
+      toastText: document.getElementById('toastText')
+    };
+
+    let toastTimer = null;
+    function showToast(message) {
+      els.toastText.textContent = message;
+      els.toast.classList.remove('opacity-0', 'translate-y-2');
+      els.toast.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add('opacity-0', 'translate-y-2');
+        els.toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function encodeArchivePath(fileName) {
+      return fileName.split('/').map(seg => encodeURIComponent(seg)).join('/');
+    }
+
+    function formatBytes(bytes) {
+      const n = Number(bytes);
+      if (!n || Number.isNaN(n)) return '';
+      if (n >= 1073741824) return `${(n / 1073741824).toFixed(1)} GB`;
+      if (n >= 1048576) return `${Math.round(n / 1048576)} MB`;
+      return `${Math.round(n / 1024)} KB`;
+    }
+
+    function formatDuration(len) {
+      if (!len) return '';
+      if (typeof len === 'string' && len.includes(':')) return len;
+      const secs = Math.round(Number(len));
+      if (!secs || Number.isNaN(secs)) return '';
+      const h = Math.floor(secs / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      const s = secs % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function cleanTitle(fileName) {
+      const base = fileName.split('/').pop() || fileName;
+      return base
+        .replace(/\.ia\.mp4$/i, '')
+        .replace(/\.(mp4|mkv|avi|webm|ogv|mov|m4v)$/i, '')
+        .replace(/_/g, ' ')
+        .trim();
+    }
+
+    function stripBaseKey(fileName) {
+      return (fileName.split('/').pop() || fileName)
+        .replace(/\.ia\.mp4$/i, '')
+        .replace(/\.(mp4|mkv|avi|webm|ogv|mov|m4v)$/i, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function extPriority(fileName) {
+      const lower = fileName.toLowerCase();
+      if (lower.endsWith('.ia.mp4')) return 4;
+      if (lower.endsWith('.mp4')) return 5;
+      if (lower.endsWith('.webm')) return 3;
+      if (lower.endsWith('.m4v') || lower.endsWith('.mov')) return 2;
+      if (lower.endsWith('.ogv')) return 1;
+      return 0; // mkv / avi fallback
+    }
+
+    async function fetchEpisodes(item, force = false) {
+      if (!force && episodeCache[item.identifier] && episodeCache[item.identifier].status === 'ok') {
+        return episodeCache[item.identifier].episodes;
+      }
+
+      episodeCache[item.identifier] = { status: 'loading', episodes: item.fallbackEpisodes || [] };
+      renderEpisodes();
+
+      try {
+        const res = await fetch(`https://archive.org/metadata/${encodeURIComponent(item.identifier)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const files = Array.isArray(data.files) ? data.files : [];
+
+        // Keep video files and deduplicate by base episode name, picking best browser-playable format
+        const videoExtRe = /\.(mp4|mkv|webm|ogv|avi|mov|m4v)$/i;
+        const grouped = new Map();
+
+        for (const f of files) {
+          if (!f || !f.name || !videoExtRe.test(f.name)) continue;
+          const lower = f.name.toLowerCase();
+          // Skip tiny thumb/preview videos if any
+          if (lower.includes('_sample') || lower.includes('.thumbs/')) continue;
+
+          const key = stripBaseKey(f.name);
+          const priority = extPriority(f.name);
+          const existing = grouped.get(key);
+          if (!existing || priority > existing._priority) {
+            grouped.set(key, {
+              name: f.name,
+              title: f.title && String(f.title).trim() ? String(f.title).trim() : cleanTitle(f.name),
+              ext: lower.endsWith('.ia.mp4') ? 'MP4' : (f.name.split('.').pop() || '').toUpperCase(),
+              size: formatBytes(f.size),
+              duration: formatDuration(f.length),
+              _priority: priority
+            });
+          }
+        }
+
+        const episodes = Array.from(grouped.values()).sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+        );
+
+        episodeCache[item.identifier] = { status: 'ok', episodes };
+
+        // Auto-select preferred episode if specified (e.g. Movie 5 for Big Green Dub)
+        if (state.activeId === item.id && item.preferredFileMatch && state.activeEpIndex === 0) {
+          const matchIdx = episodes.findIndex(e => e.name.toLowerCase().includes(item.preferredFileMatch.toLowerCase()));
+          if (matchIdx >= 0) state.activeEpIndex = matchIdx;
+        }
+
+        if (state.activeId === item.id) {
+          renderPlayer();
+          renderEpisodes();
+        }
+        return episodes;
+      } catch (err) {
+        episodeCache[item.identifier] = {
+          status: 'error',
+          episodes: item.fallbackEpisodes || []
+        };
+        if (state.activeId === item.id) {
+          renderPlayer();
+          renderEpisodes();
+        }
+        return item.fallbackEpisodes || [];
+      }
+    }
+
+    function getActiveItem() {
+      return ARCHIVE_ITEMS.find(i => i.id === state.activeId) || ARCHIVE_ITEMS[0];
+    }
+
+    function getEpisodesFor(item) {
+      const cached = episodeCache[item.identifier];
+      if (cached && cached.episodes) return cached.episodes;
+      return item.fallbackEpisodes || [];
+    }
+
+    function getActiveEpisode(item) {
+      const eps = getEpisodesFor(item);
+      if (eps.length === 0) return null;
+      const safeIdx = Math.min(Math.max(0, state.activeEpIndex), eps.length - 1);
+      state.activeEpIndex = safeIdx;
+      return eps[safeIdx];
+    }
+
+    function getEpisodeStreamUrl(item, ep) {
+      return `https://archive.org/download/${encodeURIComponent(item.identifier)}/${encodeArchivePath(ep.name)}`;
+    }
+
+    function getEpisodeDetailsUrl(item, ep) {
+      if (!ep) return item.detailsUrl;
+      return `https://archive.org/details/${encodeURIComponent(item.identifier)}/${encodeArchivePath(ep.name)}`;
+    }
+
+    function getEpisodeEmbedUrl(item, ep) {
+      if (!ep) return item.embedUrl;
+      return `https://archive.org/embed/${encodeURIComponent(item.identifier)}/${encodeArchivePath(ep.name)}`;
+    }
+
+    function selectCollection(id, shouldScroll = false) {
+      const item = ARCHIVE_ITEMS.find(i => i.id === id);
+      if (!item) return;
+      state.activeId = id;
+      state.activeEpIndex = 0;
+      state.epSearch = '';
+      els.epSearchInput.value = '';
+      els.epClearBtn.classList.add('hidden');
+      persistState();
+      renderAll();
+      fetchEpisodes(item);
+      if (shouldScroll) {
+        document.getElementById('player-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function selectEpisode(epIdx, autoPlay = true) {
+      const item = getActiveItem();
+      const eps = getEpisodesFor(item);
+      if (epIdx < 0 || epIdx >= eps.length) return;
+      state.activeEpIndex = epIdx;
+      els.playerErrorOverlay.classList.add('hidden');
+      renderPlayer();
+      renderEpisodes();
+      if (autoPlay && state.engine === 'native') {
+        const playPromise = els.nativeVideo.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {});
+        }
+      }
+      document.getElementById('player-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleFavorite(id) {
+      if (state.favorites.has(id)) {
+        state.favorites.delete(id);
+        showToast('Removed from Favorites');
+      } else {
+        state.favorites.add(id);
+        showToast('Saved to Favorites');
+      }
+      persistState();
+      renderStats();
+      renderFilterTabs();
+      renderCards();
+      renderPlayerMetaButtons();
+    }
+
+    function toggleWatched(id) {
+      if (state.watched.has(id)) {
+        state.watched.delete(id);
+        showToast('Marked as unwatched');
+      } else {
+        state.watched.add(id);
+        showToast('Marked as watched');
+      }
+      persistState();
+      renderStats();
+      renderQueue();
+      renderCards();
+      renderPlayerMetaButtons();
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Archive link copied'),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Archive link copied');
+      } catch (e) {
+        showToast('Could not copy link');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderPlayerMetaButtons() {
+      const item = getActiveItem();
+      const isFav = state.favorites.has(item.id);
+      els.playerFavBtn.className = isFav
+        ? 'px-3.5 py-2 rounded-xl bg-rr-red/20 border border-rr-red text-xs font-semibold text-rr-bright transition-colors flex items-center gap-1.5'
+        : 'px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition-colors flex items-center gap-1.5';
+      els.playerFavBtn.innerHTML = `<i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}"></i><span>${isFav ? 'Saved' : 'Save'}</span>`;
+
+      const isWatched = state.watched.has(item.id);
+      els.playerWatchedBtn.className = isWatched
+        ? 'px-3.5 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-xs font-semibold text-emerald-300 transition-colors flex items-center gap-1.5'
+        : 'px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition-colors flex items-center gap-1.5';
+      els.playerWatchedBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>${isWatched ? 'Watched' : 'Mark Watched'}</span>`;
+    }
+
+    function renderPlayer() {
+      const item = getActiveItem();
+      const eps = getEpisodesFor(item);
+      const ep = getActiveEpisode(item);
+      const detailsUrl = getEpisodeDetailsUrl(item, ep);
+
+      els.playerFrameWrap.className = `player-shell size-${state.playerSize}`;
+      els.playerTopBadge.textContent = `${item.code} • ${item.category} • ${item.tag}`;
+      els.queueProgressText.textContent = eps.length > 0 ? `EP ${state.activeEpIndex + 1} / ${eps.length}` : item.code;
+      els.nowPlayingTitle.textContent = item.title;
+      els.nowPlayingMeta.textContent = item.subtitle;
+      els.openArchiveLink.href = detailsUrl;
+      els.overlayOpenLink.href = detailsUrl;
+
+      if (ep) {
+        els.activeEpBadge.classList.remove('hidden');
+        els.activeEpBadge.textContent = `EP ${String(state.activeEpIndex + 1).padStart(2, '0')}`;
+        const metaBits = [ep.ext, ep.duration, ep.size].filter(Boolean).join(' • ');
+        els.nowPlayingEpTitle.textContent = metaBits ? `${ep.title} (${metaBits})` : ep.title;
+      } else {
+        els.activeEpBadge.classList.add('hidden');
+        els.nowPlayingEpTitle.textContent = 'Select an episode below or switch to Embed mode';
+      }
+
+      // Engine mode toggle UI
+      document.querySelectorAll('.engine-btn').forEach(btn => {
+        const active = btn.dataset.engine === state.engine;
+        btn.className = active
+          ? 'engine-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-rr-red text-white transition-colors'
+          : 'engine-btn px-2.5 py-1 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-white transition-colors';
+      });
+
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        const active = btn.dataset.size === state.playerSize;
+        btn.className = active
+          ? 'size-btn px-2 py-1 rounded-md text-[11px] font-semibold bg-rr-red text-white transition-colors'
+          : 'size-btn px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-white transition-colors';
+      });
+
+      els.autoNextBtn.className = state.autoNext
+        ? 'px-2.5 py-1.5 rounded-lg bg-rr-red/20 border border-rr-red/60 text-rr-bright text-xs font-semibold transition-colors flex items-center gap-1'
+        : 'px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-400 hover:text-white text-xs font-semibold transition-colors flex items-center gap-1';
+
+      if (state.engine === 'native') {
+        els.archivePlayer.classList.add('hidden');
+        els.archivePlayer.setAttribute('src', '');
+        els.nativeVideo.classList.remove('hidden');
+
+        if (ep) {
+          const streamUrl = getEpisodeStreamUrl(item, ep);
+          if (els.nativeVideo.getAttribute('src') !== streamUrl) {
+            els.playerErrorOverlay.classList.add('hidden');
+            els.nativeVideo.setAttribute('src', streamUrl);
+            els.nativeVideo.load();
+          }
+        } else {
+          // If no episode list loaded yet, leave video ready and don't show error
+          els.nativeVideo.removeAttribute('src');
+        }
+      } else {
+        els.nativeVideo.pause();
+        els.nativeVideo.classList.add('hidden');
+        els.playerErrorOverlay.classList.add('hidden');
+        els.archivePlayer.classList.remove('hidden');
+        const embedUrl = getEpisodeEmbedUrl(item, ep);
+        if (els.archivePlayer.getAttribute('src') !== embedUrl) {
+          els.archivePlayer.setAttribute('src', embedUrl);
+        }
+      }
+
+      renderPlayerMetaButtons();
+    }
+
+    function renderEpisodes() {
+      const item = getActiveItem();
+      const cache = episodeCache[item.identifier] || { status: 'loading', episodes: item.fallbackEpisodes || [] };
+      const allEps = cache.episodes || [];
+      const q = state.epSearch.trim().toLowerCase();
+
+      const filtered = allEps
+        .map((ep, originalIdx) => ({ ep, originalIdx }))
+        .filter(({ ep, originalIdx }) => {
+          if (!q) return true;
+          const hay = `${originalIdx + 1} ${ep.title} ${ep.name} ${ep.ext}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+      // Update view toggle pills
+      document.querySelectorAll('.ep-view-btn').forEach(btn => {
+        const active = btn.dataset.epView === state.epView;
+        btn.className = active
+          ? 'ep-view-btn px-2.5 py-1.5 rounded-md text-xs font-semibold bg-rr-red text-white transition-colors flex items-center gap-1'
+          : 'ep-view-btn px-2.5 py-1.5 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition-colors flex items-center gap-1';
+      });
+
+      if (cache.status === 'loading' && allEps.length === 0) {
+        els.episodeCountPill.textContent = 'Loading...';
+        els.episodeSubLabel.textContent = 'Fetching full episode list from Archive.org...';
+        els.episodeListContainer.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${Array.from({ length: 9 }).map(() => `
+              <div class="h-14 rounded-xl bg-white/[0.03] border border-white/[0.06] animate-pulse"></div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (allEps.length === 0 && cache.status === 'error') {
+        els.episodeCountPill.textContent = 'Archive Link Ready';
+        els.episodeSubLabel.textContent = 'Live episode listing could not be reached from this preview. Use Embed Mode or open on Archive.org to view all episodes.';
+        els.episodeListContainer.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.02] p-8 text-center space-y-4">
+            <i data-lucide="wifi-off" class="w-8 h-8 text-rr-red mx-auto"></i>
+            <div class="space-y-1 max-w-lg mx-auto">
+              <p class="text-white font-bold">Could not load the live episode list automatically</p>
+              <p class="text-xs sm:text-sm text-zinc-400">
+                When you open this page in a regular browser with internet access, it fetches every episode from Archive.org right into this panel. Right now, you can retry, switch to Embed mode, or open the full collection directly on Archive.org.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" id="epErrorRetryBtn" class="px-4 py-2 rounded-xl bg-rr-red hover:bg-rr-bright text-white text-xs font-bold transition-colors">
+                Retry Loading Episodes
+              </button>
+              <button type="button" id="epErrorEmbedBtn" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-white text-xs font-semibold transition-colors">
+                Switch to Embed Player
+              </button>
+              <a href="${item.detailsUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-white text-xs font-semibold transition-colors">
+                Open on Archive.org
+              </a>
+            </div>
+          </div>
+        `;
+        const retryBtn = document.getElementById('epErrorRetryBtn');
+        const embedBtn = document.getElementById('epErrorEmbedBtn');
+        if (retryBtn) retryBtn.addEventListener('click', () => fetchEpisodes(item, true));
+        if (embedBtn) embedBtn.addEventListener('click', () => {
+          state.engine = 'embed';
+          renderPlayer();
+        });
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        return;
+      }
+
+      els.episodeCountPill.textContent = q ? `${filtered.length} of ${allEps.length}` : `${allEps.length} ${allEps.length === 1 ? 'Video' : 'Episodes'}`;
+      els.episodeSubLabel.textContent = cache.status === 'error'
+        ? 'Showing pre-loaded files (live Archive.org refresh unavailable in this preview).'
+        : 'Click any episode to play immediately in the video player above.';
+
+      if (filtered.length === 0) {
+        els.episodeListContainer.innerHTML = `
+          <div class="py-10 text-center text-sm text-zinc-400">
+            No episodes match "<span class="text-white font-semibold">${state.epSearch}</span>".
+          </div>
+        `;
+        return;
+      }
+
+      if (state.epView === 'list') {
+        els.episodeListContainer.innerHTML = `
+          <div class="flex flex-col gap-1.5">
+            ${filtered.map(({ ep, originalIdx }) => {
+              const isActive = originalIdx === state.activeEpIndex;
+              return `
+                <button
+                  type="button"
+                  data-ep-idx="${originalIdx}"
+                  class="ep-row w-full text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center gap-3 ${
+                    isActive
+                      ? 'bg-rr-red/20 border-rr-red/80 text-white'
+                      : 'bg-white/[0.02] hover:bg-white/[0.06] border-white/[0.06] hover:border-white/[0.15] text-zinc-200'
+                  }"
+                >
+                  <span class="w-9 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold ${
+                    isActive ? 'bg-rr-red text-white' : 'bg-white/[0.05] text-zinc-400'
+                  }">
+                    ${isActive ? '<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>' : String(originalIdx + 1).padStart(2, '0')}
+                  </span>
+                  <span class="flex-1 text-sm font-medium leading-snug break-words">${ep.title}</span>
+                  <span class="hidden sm:flex items-center gap-2 shrink-0 text-[11px] font-semibold text-zinc-400">
+                    ${ep.duration ? `<span>${ep.duration}</span>` : ''}
+                    ${ep.size ? `<span>${ep.size}</span>` : ''}
+                    ${ep.ext ? `<span class="px-1.5 py-0.5 rounded bg-black/50 border border-white/[0.08] text-zinc-300">${ep.ext}</span>` : ''}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        els.episodeListContainer.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+            ${filtered.map(({ ep, originalIdx }) => {
+              const isActive = originalIdx === state.activeEpIndex;
+              return `
+                <button
+                  type="button"
+                  data-ep-idx="${originalIdx}"
+                  class="ep-row text-left p-3 rounded-xl border transition-all flex items-start gap-2.5 ${
+                    isActive
+                      ? 'bg-rr-red/20 border-rr-red/80 text-white shadow-md shadow-rr-red/10'
+                      : 'bg-white/[0.025] hover:bg-white/[0.06] border-white/[0.06] hover:border-white/[0.16] text-zinc-200'
+                  }"
+                >
+                  <span class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold mt-0.5 ${
+                    isActive ? 'bg-rr-red text-white' : 'bg-white/[0.05] text-zinc-400'
+                  }">
+                    ${isActive ? '<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>' : String(originalIdx + 1).padStart(2, '0')}
+                  </span>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="text-[13px] font-semibold leading-snug break-words">${ep.title}</div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-zinc-400">
+                      ${ep.ext ? `<span class="px-1.5 py-0.5 rounded bg-black/50 border border-white/[0.08] text-zinc-300">${ep.ext}</span>` : ''}
+                      ${ep.duration ? `<span>${ep.duration}</span>` : ''}
+                      ${ep.size ? `<span>${ep.size}</span>` : ''}
+                    </div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      els.episodeListContainer.querySelectorAll('.ep-row').forEach(btn => {
+        btn.addEventListener('click', () => selectEpisode(Number(btn.dataset.epIdx), true));
+      });
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderQueue() {
+      els.queueList.innerHTML = ARCHIVE_ITEMS.map((item, idx) => {
+        const isActive = item.id === state.activeId;
+        const isWatched = state.watched.has(item.id);
+        const isFav = state.favorites.has(item.id);
+        return `
+          <button
+            type="button"
+            data-queue-id="${item.id}"
+            class="queue-item group text-left p-3.5 rounded-xl transition-all flex items-start gap-3 border ${
+              isActive
+                ? 'bg-gradient-to-br from-rr-red/20 to-[#121216] border-rr-red/80 shadow-lg shadow-rr-red/10'
+                : 'bg-white/[0.025] hover:bg-white/[0.06] border-white/[0.07] hover:border-white/[0.16]'
+            }"
+          >
+            <div class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center font-bold text-xs transition-colors ${
+              isActive ? 'bg-rr-red text-white' : 'bg-white/[0.05] text-zinc-400 group-hover:text-white'
+            }">
+              ${isActive ? '<i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>' : String(idx + 1).padStart(2, '0')}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[13px] font-bold leading-snug break-words ${isActive ? 'text-white' : 'text-zinc-200 group-hover:text-white'}">
+                ${item.title}
+              </div>
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-zinc-400">
+                <span class="px-1.5 py-0.5 rounded bg-black/40 border border-white/[0.07] text-zinc-300">${item.category}</span>
+                ${isWatched ? '<span class="text-emerald-400 flex items-center gap-0.5"><i data-lucide="check" class="w-3 h-3"></i></span>' : ''}
+                ${isFav ? '<span class="text-rr-bright flex items-center gap-0.5"><i data-lucide="heart" class="w-3 h-3 fill-current"></i></span>' : ''}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      els.queueList.querySelectorAll('.queue-item').forEach(btn => {
+        btn.addEventListener('click', () => selectCollection(btn.dataset.queueId, false));
+      });
+    }
+
+    function renderStats() {
+      const total = ARCHIVE_ITEMS.length;
+      const watchedCount = state.watched.size;
+      const favCount = state.favorites.size;
+      const pct = total > 0 ? Math.round((watchedCount / total) * 100) : 0;
+
+      els.statTotalCount.textContent = total;
+      els.statWatchedCount.textContent = watchedCount;
+      els.statFavCount.textContent = favCount;
+      els.progressBar.style.width = `${pct}%`;
+      els.progressPct.textContent = `${pct}%`;
+    }
+
+    function renderFilterTabs() {
+      els.filterTabs.querySelectorAll('.filter-tab').forEach(tab => {
+        const isSelected = tab.dataset.filter === state.filter;
+        tab.className = isSelected
+          ? 'filter-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-rr-red text-white shadow-sm'
+          : 'filter-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-white/[0.04] text-zinc-300 border border-white/[0.08] hover:border-rr-red/50';
+        if (tab.dataset.filter === 'favorites') {
+          tab.textContent = `Favorites (${state.favorites.size})`;
+        }
+      });
+    }
+
+    function renderCards() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = ARCHIVE_ITEMS.filter(item => {
+        if (state.filter === 'Series' && item.category !== 'Series') return false;
+        if (state.filter === 'Movies' && item.category !== 'Movies') return false;
+        if (state.filter === 'favorites' && !state.favorites.has(item.id)) return false;
+        if (q) {
+          const hay = `${item.title} ${item.subtitle} ${item.tag} ${item.category} ${item.description}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        els.cardsGrid.innerHTML = `
+          <div class="col-span-full rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.02] p-12 text-center space-y-2">
+            <i data-lucide="search-x" class="w-8 h-8 text-rr-red mx-auto"></i>
+            <p class="text-white font-semibold">No matching titles</p>
+            <p class="text-sm text-zinc-400">Clear your search or try a different filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      els.cardsGrid.innerHTML = filtered.map(item => {
+        const isActive = item.id === state.activeId;
+        const isFav = state.favorites.has(item.id);
+        const isWatched = state.watched.has(item.id);
+        return `
+          <article class="vault-card rounded-2xl overflow-hidden flex flex-col ${isActive ? 'is-active' : ''}">
+            <div class="relative p-5 bg-gradient-to-br from-rr-deep/40 via-[#121217] to-[#0b0b0e] border-b border-white/[0.06] flex items-start justify-between gap-3">
+              <div class="space-y-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-black/50 border border-white/[0.1] text-zinc-300 text-[10px] font-bold uppercase tracking-wider">${item.category}</span>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-rr-bright">${item.tag}</span>
+                  ${isActive ? '<span class="px-2 py-0.5 rounded-full bg-rr-red text-white text-[10px] font-bold uppercase tracking-wider">Playing</span>' : ''}
+                </div>
+                <h3 class="text-base font-bold text-white leading-snug">${item.title}</h3>
+                <p class="text-xs text-zinc-400">${item.subtitle}</p>
+              </div>
+              <button
+                type="button"
+                data-fav-id="${item.id}"
+                title="${isFav ? 'Remove from Favorites' : 'Save to Favorites'}"
+                class="card-fav-btn p-2 rounded-full shrink-0 transition-colors ${
+                  isFav
+                    ? 'bg-rr-red/20 text-rr-bright border border-rr-red/50'
+                    : 'bg-white/[0.04] text-zinc-400 border border-white/[0.08] hover:text-white'
+                }"
+              >
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-current' : ''}"></i>
+              </button>
+            </div>
+
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <p class="text-sm text-zinc-300/90 leading-relaxed">${item.description}</p>
+              <div class="flex items-center gap-2 pt-3 border-t border-white/[0.06]">
+                <button
+                  type="button"
+                  data-play-id="${item.id}"
+                  class="card-play-btn flex-1 px-4 py-2 rounded-xl bg-rr-red hover:bg-rr-bright text-white text-xs font-bold tracking-wide transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                  ${isActive ? 'Watch Now' : 'Open Episodes'}
+                </button>
+                <button
+                  type="button"
+                  data-watched-id="${item.id}"
+                  title="${isWatched ? 'Mark unwatched' : 'Mark watched'}"
+                  class="card-watched-btn px-3 py-2 rounded-xl border text-xs font-semibold transition-colors flex items-center gap-1 ${
+                    isWatched
+                      ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300'
+                      : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white'
+                  }"
+                >
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">${isWatched ? 'Done' : 'Watch'}</span>
+                </button>
+                <a
+                  href="${item.detailsUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open on Archive.org"
+                  class="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 hover:text-white transition-colors"
+                >
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      els.cardsGrid.querySelectorAll('.card-play-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectCollection(btn.dataset.playId, true));
+      });
+      els.cardsGrid.querySelectorAll('.card-fav-btn').forEach(btn => {
+        btn.addEventListener('click', () => toggleFavorite(btn.dataset.favId));
+      });
+      els.cardsGrid.querySelectorAll('.card-watched-btn').forEach(btn => {
+        btn.addEventListener('click', () => toggleWatched(btn.dataset.watchedId));
+      });
+    }
+
+    function renderAll() {
+      renderPlayer();
+      renderEpisodes();
+      renderQueue();
+      renderStats();
+      renderFilterTabs();
+      renderCards();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // Native video events
+    els.nativeVideo.addEventListener('ended', () => {
+      if (!state.autoNext) return;
+      const item = getActiveItem();
+      const eps = getEpisodesFor(item);
+      if (state.activeEpIndex + 1 < eps.length) {
+        showToast('Playing next episode...');
+        selectEpisode(state.activeEpIndex + 1, true);
+      }
+    });
+
+    els.nativeVideo.addEventListener('error', () => {
+      if (state.engine === 'native' && els.nativeVideo.getAttribute('src')) {
+        els.playerErrorOverlay.classList.remove('hidden');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      }
+    });
+
+    els.overlaySwitchEmbedBtn.addEventListener('click', () => {
+      state.engine = 'embed';
+      els.playerErrorOverlay.classList.add('hidden');
+      renderPlayer();
+    });
+
+    // Engine buttons
+    document.querySelectorAll('.engine-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.engine = btn.dataset.engine;
+        renderPlayer();
+      });
+    });
+
+    // Size buttons
+    document.querySelectorAll('.size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.playerSize = btn.dataset.size;
+        renderPlayer();
+      });
+    });
+
+    // Prev / Next Episode
+    els.prevEpBtn.addEventListener('click', () => {
+      const eps = getEpisodesFor(getActiveItem());
+      if (eps.length > 0 && state.activeEpIndex > 0) {
+        selectEpisode(state.activeEpIndex - 1, true);
+      } else {
+        const idx = ARCHIVE_ITEMS.findIndex(i => i.id === state.activeId);
+        selectCollection(ARCHIVE_ITEMS[(idx - 1 + ARCHIVE_ITEMS.length) % ARCHIVE_ITEMS.length].id, false);
+      }
+    });
+
+    els.nextEpBtn.addEventListener('click', () => {
+      const eps = getEpisodesFor(getActiveItem());
+      if (eps.length > 0 && state.activeEpIndex + 1 < eps.length) {
+        selectEpisode(state.activeEpIndex + 1, true);
+      } else {
+        const idx = ARCHIVE_ITEMS.findIndex(i => i.id === state.activeId);
+        selectCollection(ARCHIVE_ITEMS[(idx + 1) % ARCHIVE_ITEMS.length].id, false);
+      }
+    });
+
+    els.reloadBtn.addEventListener('click', () => {
+      if (state.engine === 'native') {
+        els.playerErrorOverlay.classList.add('hidden');
+        const src = els.nativeVideo.getAttribute('src');
+        if (src) {
+          els.nativeVideo.setAttribute('src', '');
+          setTimeout(() => {
+            els.nativeVideo.setAttribute('src', src);
+            els.nativeVideo.load();
+          }, 50);
+        }
+      } else {
+        const src = els.archivePlayer.getAttribute('src');
+        els.archivePlayer.setAttribute('src', '');
+        setTimeout(() => els.archivePlayer.setAttribute('src', src), 50);
+      }
+      showToast('Player reloaded');
+    });
+
+    els.autoNextBtn.addEventListener('click', () => {
+      state.autoNext = !state.autoNext;
+      persistState();
+      renderPlayer();
+      showToast(state.autoNext ? 'Auto-Next enabled' : 'Auto-Next disabled');
+    });
+
+    els.playerFavBtn.addEventListener('click', () => toggleFavorite(state.activeId));
+    els.playerWatchedBtn.addEventListener('click', () => toggleWatched(state.activeId));
+    els.copyLinkBtn.addEventListener('click', () => {
+      const item = getActiveItem();
+      const ep = getActiveEpisode(item);
+      copyText(getEpisodeDetailsUrl(item, ep));
+    });
+
+    // Episode list controls
+    els.epSearchInput.addEventListener('input', e => {
+      state.epSearch = e.target.value;
+      els.epClearBtn.classList.toggle('hidden', state.epSearch.length === 0);
+      renderEpisodes();
+    });
+
+    els.epClearBtn.addEventListener('click', () => {
+      state.epSearch = '';
+      els.epSearchInput.value = '';
+      els.epClearBtn.classList.add('hidden');
+      renderEpisodes();
+    });
+
+    els.epRefreshBtn.addEventListener('click', () => {
+      fetchEpisodes(getActiveItem(), true);
+      showToast('Refreshing episode list...');
+    });
+
+    document.querySelectorAll('.ep-view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.epView = btn.dataset.epView;
+        persistState();
+        renderEpisodes();
+      });
+    });
+
+    // Vault filters
+    els.filterTabs.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.filter = tab.dataset.filter;
+        renderFilterTabs();
+        renderCards();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      });
+    });
+
+    els.searchInput.addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      els.clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+      renderCards();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    });
+
+    els.clearSearchBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      els.searchInput.value = '';
+      els.clearSearchBtn.classList.add('hidden');
+      renderCards();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    });
+
+    // Init + fetch active collection episodes
+    renderAll();
+    fetchEpisodes(getActiveItem());
+  </script>
+</body>
+</html>
